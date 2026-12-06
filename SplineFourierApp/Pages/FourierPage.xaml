@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage x:Class="SplineFourierApp.Pages.FourierPage"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             Title="Ряд Фур'є">
+
+    <ScrollView>
+        <Grid x:Name="Root" Padding="16" RowSpacing="16" ColumnSpacing="16">
+
+            <!-- ===== Панель керування ===== -->
+            <Border x:Name="ControlsCard" Style="{StaticResource Card}" VerticalOptions="Start">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Розклад у ряд Фур'є" Style="{StaticResource Title}" />
+                    <Label Text="a0/2 + Σ (an·cos(nπx/L) + bn·sin(nπx/L)) на проміжку [−L, L]. Коефіцієнти знаходяться чисельним інтегруванням (формула Сімпсона)."
+                           Style="{StaticResource Muted}" />
+
+                    <Label Text="ФУНКЦІЯ" Style="{StaticResource FieldLabel}" Margin="0,6,0,0" />
+                    <Border Style="{StaticResource Field}">
+                        <Picker x:Name="FunctionPicker" SelectedIndexChanged="OnFunctionChanged" />
+                    </Border>
+
+                    <Label Text="ПІВПЕРІОД L  (можна писати π, 2π)" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource Field}">
+                        <Entry x:Name="LEntry" Keyboard="Numeric" Completed="OnLCompleted" />
+                    </Border>
+
+                    <Label x:Name="HarmonicsLabel" Margin="0,6,0,0" FontAttributes="Bold" />
+                    <Slider x:Name="HarmonicsSlider" Minimum="1" Maximum="50" ValueChanged="OnHarmonicsChanged" />
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,6,0,0">
+                        <Button Text="Побудувати" Style="{StaticResource PrimaryButton}" Clicked="OnBuildClicked" />
+                        <Button x:Name="AnimateButton" Text="▶ Анімація" Grid.Column="1"
+                                Style="{StaticResource SecondaryButton}" Clicked="OnAnimateClicked" />
+                    </Grid>
+
+                    <Label x:Name="ErrorLabel" Style="{StaticResource ErrorText}" IsVisible="False" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- ===== Графік ===== -->
+            <Border x:Name="ChartCard" Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Label x:Name="ChartTitle" FontSize="17" FontAttributes="Bold" />
+                    <GraphicsView x:Name="Chart" HeightRequest="320" />
+                    <Label x:Name="ResultLabel" Style="{StaticResource Muted}" />
+                    <Label x:Name="NoteLabel" Style="{StaticResource Muted}" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Показати коефіцієнти an, bn" VerticalOptions="Center" />
+                        <Switch x:Name="CoefSwitch" Grid.Column="1" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Field}"
+                            IsVisible="{Binding Source={x:Reference CoefSwitch}, Path=IsToggled}">
+                        <ScrollView Orientation="Horizontal">
+                            <Label x:Name="CoefLabel" FontSize="12"
+                                   FontFamily="{OnPlatform iOS=Menlo, WinUI=Consolas}" />
+                        </ScrollView>
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+        </Grid>
+    </ScrollView>
+</ContentPage>
