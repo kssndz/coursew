@@ -28,6 +28,7 @@ public partial class FourierPage : ContentPage
             .Select(f => $"{f.Name}:  {f.Formula}").ToList();
         FunctionPicker.SelectedIndex = 0;
         LEntry.Text = "π";
+        PointsEntry.Text = "2000";
         HarmonicsSlider.Value = 5;
 
         _ready = true;
@@ -119,11 +120,18 @@ public partial class FourierPage : ContentPage
             ErrorLabel.IsVisible = true;
             return;
         }
+        // Ne > 2·NG, щоб гармоніки до 50-ї не накладалися (аліасинг) на дискретній сітці
+        if (!InputParser.TryInt(PointsEntry.Text, out int ne) || ne < 2 * MaxHarmonics + 1 || ne > 100000)
+        {
+            ErrorLabel.Text = $"Кількість точок Ne — ціле число від {2 * MaxHarmonics + 1} до 100000.";
+            ErrorLabel.IsVisible = true;
+            return;
+        }
         ErrorLabel.IsVisible = false;
 
         var fn = CurrentFunction;
         _f = x => fn.F(x, l);
-        _series = new FourierSeries(_f, l, MaxHarmonics);
+        _series = new FourierSeries(_f, l, MaxHarmonics, ne);
         _xs = Sampling.Linspace(-l, l, 801);
         _fy = _xs.Select(_f).ToArray();
 
@@ -158,10 +166,10 @@ public partial class FourierPage : ContentPage
         var inv = CultureInfo.InvariantCulture;
         var sb = new StringBuilder();
         sb.AppendLine(string.Create(inv, $"a0/2 = {s.A0 / 2:F5}"));
-        sb.AppendLine(string.Create(inv, $"{"n",3} {"an",11} {"bn",11}"));
+        sb.AppendLine(string.Create(inv, $"{"k",3} {"ak",11} {"bk",11} {"ck",11}"));
         int rows = Math.Min(n, 15);
         for (int k = 1; k <= rows; k++)
-            sb.AppendLine(string.Create(inv, $"{k,3} {s.An[k],11:F5} {s.Bn[k],11:F5}"));
+            sb.AppendLine(string.Create(inv, $"{k,3} {s.An[k],11:F5} {s.Bn[k],11:F5} {s.Cn[k],11:F5}"));
         if (n > rows) sb.AppendLine($"... ще {n - rows} гармонік");
         return sb.ToString().TrimEnd();
     }

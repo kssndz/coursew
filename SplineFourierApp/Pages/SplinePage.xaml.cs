@@ -81,7 +81,7 @@ public partial class SplinePage : ContentPage
         GridEntry.Text = "400";
     }
 
-    // ---------- Основна дія: аналог button1_Click із прикладу викладача ----------
+    // ---------- Побудова сплайна, графіка й оцінка похибки ----------
     private void Build()
     {
         if (!InputParser.TryDouble(AEntry.Text, out double a) || !InputParser.TryDouble(BEntry.Text, out double b))
@@ -99,10 +99,10 @@ public partial class SplinePage : ContentPage
         double[] xe = Sampling.Linspace(a, b, ne);
         double[] ye = xe.Select(fn.F).ToArray();
 
-        // 2. Коефіцієнти сплайна (CubSpln + Progonka всередині конструктора)
+        // 2. Коефіцієнти сплайна (прогонка виконується в конструкторі)
         var spline = new CubicSpline(xe, ye);
 
-        // 3. Табулювання сплайна для графіка (XG, YG) та точної функції
+        // 3. Значення сплайна й точної функції для графіка
         double[] xg = Sampling.Linspace(a, b, ngr + 1);
         double[] yg = xg.Select(spline.Evaluate).ToArray();
         double[] yf = xg.Select(fn.F).ToArray();

@@ -4,8 +4,8 @@ using Microsoft.Maui.Graphics;
 namespace SplineFourierApp.Charts;
 
 /// <summary>
-/// Малює графік засобами Microsoft.Maui.Graphics. Це кросплатформний аналог класу Grafik із
-/// WinForms-прикладу: той самий код малює і на iOS (CoreGraphics), і на Windows (Win2D).
+/// Малює графік засобами Microsoft.Maui.Graphics: той самий код малює
+/// і на iOS (CoreGraphics), і на Windows (Win2D).
 /// </summary>
 public sealed class PlotDrawable : IDrawable
 {
